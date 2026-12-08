@@ -20,6 +20,7 @@
         var actual = [];
         // We check upload.onprogress with a boolean because it *might* fire more than once
         var progressFiredReadyState1 = false;
+        var uploadLoadendFired = false;
 
         var expectedHeaders, expectedEvents;
 
@@ -76,12 +77,14 @@
             });
             xhr.upload.onprogress = test.step_func(function(e) {
                 // events every 50ms, one final when uploading is done
+                assert_false(uploadLoadendFired, "No progress event should fire on xhr.upload after its loadend event, even if the request body is transmitted again");
                 if(xhr.readyState >= xhr.HEADERS_RECEIVED) {
                     assert_equals(xhr.status, 200, "JS never gets to see the 30x status code");
                 }
                 progressFiredReadyState1 = xhr.readyState === xhr.OPENED;
             });
             xhr.upload.onloadend = test.step_func(function() {
+                uploadLoadendFired = true;
                 actual.push("upload loadend " + xhr.readyState);
             });
             xhr.onloadstart = test.step_func(function() {
